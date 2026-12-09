@@ -1,0 +1,208 @@
+@startuml
+title Modelo de classes - Loja de Suplementos Proteicos
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty methods
+
+abstract class DefaultEntity <<MappedSuperclass>> {
+  -id: Long
+  -dataCriacao: LocalDateTime
+  -dataAtualizacao: LocalDateTime
+  -version: long
+}
+
+class Estado {
+  -nome: String
+  -sigla: String
+  -regiao: Regiao
+}
+
+class Municipio {
+  -nome: String
+  -estado: Estado
+}
+
+class Pessoa {
+  -nome: String
+  -cpf: String
+  -email: String
+  -enderecos: List<Endereco>
+}
+
+class Endereco {
+  -logradouro: String
+  -numero: String
+  -complemento: String
+  -bairro: String
+  -cep: String
+  -classificacao: Classificacao
+  -municipio: Municipio
+  -pessoa: Pessoa
+}
+
+class Cliente {
+  -telefone: String
+  -dataNascimento: LocalDate
+  -pessoa: Pessoa
+  -listaDesejos: Set<Produto>
+}
+
+class Funcionario {
+  -matricula: String
+  -cargo: String
+  -dataAdmissao: LocalDate
+  -pessoa: Pessoa
+}
+
+class Usuario {
+  -login: String
+  -senha: String
+  -perfis: Set<Perfil>
+  -pessoa: Pessoa
+  -tokenRecuperacaoHash: String
+  -tokenRecuperacaoExpiracao: LocalDateTime
+}
+
+class Marca {
+  -nome: String
+  -paisOrigem: String
+  -site: String
+}
+
+class Produto {
+  -nome: String
+  -descricao: String
+  -preco: BigDecimal
+  -estoque: Integer
+  -pesoGramas: Integer
+  -sabor: String
+  -doseGramas: Integer
+  -proteinaPorDose: BigDecimal
+  -tipoProteina: TipoProteina
+  -marca: Marca
+  -ativo: Boolean
+}
+
+class Pedido {
+  -numero: String
+  -dataPedido: LocalDateTime
+  -valorTotal: BigDecimal
+  -status: StatusPedido
+  -comprador: Usuario
+  -enderecoEntrega: EnderecoEntrega
+  -itens: List<ItemPedido>
+  -pagamento: Pagamento
+}
+
+class EnderecoEntrega <<Embeddable>> {
+  -logradouro: String
+  -numero: String
+  -complemento: String
+  -bairro: String
+  -cep: String
+  -municipio: String
+  -uf: String
+}
+
+class ItemPedido {
+  -quantidade: Integer
+  -valorUnitario: BigDecimal
+  -pedido: Pedido
+  -produto: Produto
+}
+
+class Pagamento {
+  -valor: BigDecimal
+  -dataPagamento: LocalDateTime
+  -forma: FormaPagamento
+  -status: StatusPagamento
+  -pedido: Pedido
+}
+
+enum TipoProteina {
+  WHEY_CONCENTRADO
+  WHEY_ISOLADO
+  WHEY_HIDROLISADO
+  CASEINA
+  ALBUMINA
+  PROTEINA_VEGETAL
+  BLEND
+}
+
+enum Perfil {
+  ADM
+  FUNCIONARIO
+  CLIENTE
+}
+
+enum Regiao {
+  CENTRO_OESTE
+  NORDESTE
+  NORTE
+  SUDESTE
+  SUL
+}
+
+enum Classificacao {
+  CASA
+  TRABALHO
+  OUTRO
+}
+
+enum StatusPedido {
+  ABERTO
+  PAGO
+  CANCELADO
+  EXPIRADO
+}
+
+enum StatusPagamento {
+  PENDENTE
+  APROVADO
+  RECUSADO
+  ESTORNADO
+}
+
+enum FormaPagamento {
+  PIX
+  CARTAO
+  BOLETO
+}
+
+DefaultEntity <|-- Estado
+DefaultEntity <|-- Municipio
+DefaultEntity <|-- Pessoa
+DefaultEntity <|-- Endereco
+DefaultEntity <|-- Cliente
+DefaultEntity <|-- Funcionario
+DefaultEntity <|-- Usuario
+DefaultEntity <|-- Marca
+DefaultEntity <|-- Produto
+DefaultEntity <|-- Pedido
+DefaultEntity <|-- ItemPedido
+DefaultEntity <|-- Pagamento
+
+Municipio "0..*" -- "1" Estado
+Estado "0..*" -- "0..1" Regiao
+Pessoa "1" *-- "0..*" Endereco
+Endereco "0..*" -- "1" Municipio
+Endereco "0..*" -- "0..1" Classificacao
+Cliente "0..1" -- "1" Pessoa
+Funcionario "0..1" -- "1" Pessoa
+Pessoa "1" -- "0..*" Usuario
+Usuario "0..*" -- "1..*" Perfil
+
+Produto "0..*" o-- "1" Marca
+Produto "0..*" -- "1" TipoProteina
+Cliente "0..*" -- "0..*" Produto : lista de desejos
+
+Usuario "1" -- "0..*" Pedido
+Pedido "1" *-- "1..*" ItemPedido
+Pedido *-- EnderecoEntrega
+ItemPedido "0..*" -- "1" Produto
+Pedido "1" -- "1" Pagamento
+Pedido "0..*" -- "1" StatusPedido
+Pagamento "0..*" -- "1" StatusPagamento
+Pagamento "0..*" -- "1" FormaPagamento
+@enduml
